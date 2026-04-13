@@ -1,0 +1,166 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: learn-english-mysql
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: learn_english
+      MYSQL_USER: learn_user
+      MYSQL_PASSWORD: learn_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: learn-english-backend
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: learn_user
+      MYSQL_PASSWORD: learn_password
+      MYSQL_DB: learn_english
+      SECRET_KEY: replace-with-a-secure-random-string
+      # 含 8080：本地若将后端映射到 8080 或 VITE_API_BASE_URL 指向该端口，需允许跨域
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_BUCKET_RAW_DOCS: learning-raw-docs
+      MINIO_SECURE: "false"
+      MONGO_HOST: mongo
+      MONGO_PORT: 27017
+      MONGO_DB: learn_english_docs
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      REDIS_PASSWORD: ""
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      minio:
+        condition: service_started
+      mongo:
+        condition: service_started
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: learn-english-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+    environment:
+      - TZ=Asia/Shanghai
+      - VITE_API_BASE_URL=http://localhost:8000/api/v1
+      - CHOKIDAR_USEPOLLING=true
+      - CHOKIDAR_INTERVAL=300
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev -- --host 0.0.0.0 --port 5173
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    container_name: learn-english-minio
+    command: server /data --console-address ":9001"
+    environment:
+      TZ: Asia/Shanghai
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:8.0
+    container_name: learn-english-mongo
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: learn-english-redis
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  celery_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: learn-english-celery-worker
+    command: celery -A app.core.celery_app:celery_app worker --loglevel=INFO
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: learn_user
+      MYSQL_PASSWORD: learn_password
+      MYSQL_DB: learn_english
+      SECRET_KEY: replace-with-a-secure-random-string
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_BUCKET_RAW_DOCS: learning-raw-docs
+      MINIO_SECURE: "false"
+      MONGO_HOST: mongo
+      MONGO_PORT: 27017
+      MONGO_DB: learn_english_docs
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      REDIS_PASSWORD: ""
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      minio:
+        condition: service_started
+      mongo:
+        condition: service_started
+    volumes:
+      - ./backend:/app
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  minio_data:
+  mongo_data:
+  redis_data:
+

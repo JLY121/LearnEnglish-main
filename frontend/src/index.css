@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  /* 使用任意值而非 bg-ivory，避免 @apply 在部分环境下无法解析 theme.extend 自定义色名 */
+  @apply m-0 min-h-screen bg-[#FFFBF0] text-stone-900 antialiased dark:bg-[#0a0a0a] dark:text-slate-100;
+}
+
+@layer base {
+  :root {
+    --color-ivory: #fffbf0;
+    --color-forest: #1f4433;
+    --color-apricot: #ff8b31;
+  }
+
+  a {
+    @apply text-brand-600 underline-offset-2 hover:text-brand-700 hover:underline dark:text-brand-400 dark:hover:text-brand-300;
+  }
+
+  button:focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-[#FFFBF0] dark:ring-offset-[#0a0a0a];
+  }
+}

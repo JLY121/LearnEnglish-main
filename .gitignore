@@ -1,0 +1,42 @@
+# Cursor
+.cursor
+
+# 环境变量与密钥（保留 *.example 供参考）
+.env
+.env.local
+.env.*.local
+
+# Backend — Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+ENV/
+env/
+*.egg-info/
+.eggs/
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+*.log
+
+# Frontend — Node / Vite（与 frontend/.gitignore 一致，根目录提交时同样生效）
+node_modules/
+dist/
+dist-ssr/
+.vite/
+
+# 操作系统
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# 常见密钥文件
+*.pem
+*.key
