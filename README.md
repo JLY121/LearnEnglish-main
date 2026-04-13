@@ -78,24 +78,24 @@ docker compose restart backend celery_worker
 
 **应用首页界面**
 
-<img src="images/欢迎页.png" width="50%" />
+<img src="images/欢迎页.png" width="80%" />
 
 
 **智能对话学习助手**
 
-<img src="images\智能对话助手.png" width="50%" />
+<img src="images\智能对话助手.png" width="80%" />
 
 **英语能力评估**
 
-<img src="images\英语能力评估.png" width="50%" />
-<img src="images\英语能力评估结果.png" width="50%" />
+<img src="images\英语能力评估.png" width="80%" />
+<img src="images\英语能力评估结果.png" width="80%" />
 
 **学习页面**
 
-<img src="images\学习内容管理界面.png" width="50%" />
-<img src="images\学习页面.png" width="50%" />
+<img src="images\学习内容管理界面.png" width="80%" />
+<img src="images\学习页面.png" width="80%" />
 
 **文档改写**
 
-<img src="images\文档改写.png" width="50%" />
-<img src="images\文档改写结果+划词翻译.png" width="50%" />
+<img src="images\文档改写.png" width="80%" />
+<img src="images\文档改写结果+划词翻译.png" width="80%" />
